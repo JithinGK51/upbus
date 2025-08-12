@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- Background Circle -->
+  <circle cx="100" cy="100" r="90" fill="#FFD700" />
+  
+  <!-- Bus Shape -->
+  <rect x="30" y="70" width="140" height="60" rx="10" fill="#228B22" />
+  
+  <!-- Windows -->
+  <rect x="40" y="80" width="15" height="20" rx="2" fill="#87CEEB" />
+  <rect x="65" y="80" width="15" height="20" rx="2" fill="#87CEEB" />
+  <rect x="90" y="80" width="15" height="20" rx="2" fill="#87CEEB" />
+  <rect x="115" y="80" width="15" height="20" rx="2" fill="#87CEEB" />
+  <rect x="140" y="80" width="15" height="20" rx="2" fill="#87CEEB" />
+  
+  <!-- Wheels -->
+  <circle cx="55" cy="140" r="15" fill="#333" />
+  <circle cx="55" cy="140" r="7" fill="#666" />
+  <circle cx="145" cy="140" r="15" fill="#333" />
+  <circle cx="145" cy="140" r="7" fill="#666" />
+  
+  <!-- Text -->
+  <text x="100" y="50" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#228B22">KSRTC</text>
+</svg>
