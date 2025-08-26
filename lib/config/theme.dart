@@ -26,6 +26,10 @@ class AppTheme {
   static const Color error = Color(0xFFF44336);
   static const Color info = Color(0xFF2196F3);
   
+  // Additional theme colors for compatibility
+  static const Color primary = primaryGreen;
+  static const Color secondary = primaryYellow;
+  
   // Light theme
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,

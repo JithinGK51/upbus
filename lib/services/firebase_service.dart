@@ -51,6 +51,30 @@ class FirebaseService {
     }
   }
   
+  // Start a trip without assignment (for vehicles with no assigned trip)
+  Future<String> startTripWithoutAssignment(String vehicleNumber) async {
+    try {
+      // Create a new trip entry with a unique key
+      final tripRef = getTripHistoryRef(vehicleNumber).push();
+      final String tripId = tripRef.key!;
+      
+      // Set initial trip data with minimal information
+      await tripRef.set({
+        'route_name': 'No Assigned Route',
+        'source': 'N/A',
+        'destination': 'N/A',
+        'start_time': DateTime.now().millisecondsSinceEpoch,
+        'vehicle_number': vehicleNumber,
+        'date': DateTime.now().toString().split(' ')[0], // YYYY-MM-DD
+      });
+      
+      return tripId;
+    } catch (e) {
+      print('Error starting unassigned trip: $e');
+      throw e;
+    }
+  }
+  
   // End a trip
   Future<void> endTrip(String vehicleNumber, String tripId) async {
     try {

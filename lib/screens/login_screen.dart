@@ -54,33 +54,37 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       final vehicleNumber = _vehicleNumberController.text.trim();
+      
+      // First authenticate the vehicle number
+      final busInfo = await ApiService.authenticateVehicle(vehicleNumber);
+      
+      // Save vehicle number and bus info to SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('vehicle_number', vehicleNumber);
+      await prefs.setString('route_name', busInfo?['routeName'] ?? '');
+      await prefs.setString('route_number', busInfo?['routeNumber'] ?? '');
+      await prefs.setString('bus_name', busInfo?['name'] ?? '');
+      
+      // Now try to get assigned trip
       final trip = await ApiService.getAssignedTrip(vehicleNumber);
-
-      if (trip != null) {
-        // Save vehicle number to SharedPreferences
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('vehicle_number', vehicleNumber);
-        
-        // Trip assigned, navigate to home screen
-        if (mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => HomeScreen(vehicleNumber: vehicleNumber, trip: trip),
-            ),
-          );
-        }
-      } else {
-        // No trip assigned
-        setState(() {
-          _errorMessage = 'No trip assigned for this vehicle.';
-          _isLoading = false;
-        });
+      
+      // Navigate to home screen with or without trip
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => HomeScreen(vehicleNumber: vehicleNumber, trip: trip),
+          ),
+        );
       }
     } catch (e) {
       // Error occurred
       setState(() {
-        _errorMessage = 'Failed to connect to server. Please try again.';
+        if (e.toString().contains('Vehicle not registered')) {
+          _errorMessage = 'Vehicle not registered in the system.';
+        } else {
+          _errorMessage = 'Failed to connect to server. Please try again.';
+        }
         _isLoading = false;
       });
       print('Login error: $e');

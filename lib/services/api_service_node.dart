@@ -4,9 +4,32 @@ import '../models/trip.dart';
 
 class ApiService {
   // Base URL for API - change this to your actual server URL in production
-  static const String baseUrl = 'http://10.0.2.2:3000/api';
+  static const String baseUrl = 'https://driver-app-fcr3.onrender.com/api';
   // Note: 10.0.2.2 is the special IP for Android emulator to access localhost
   // For physical devices or iOS simulator, use your actual IP address
+
+  // Authenticate vehicle number
+  static Future<Map<String, dynamic>?> authenticateVehicle(String vehicleNumber) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/auth/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode({'vehicleNumber': vehicleNumber}),
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = json.decode(response.body);
+        return data['data'];
+      } else if (response.statusCode == 401) {
+        throw Exception('Vehicle not registered in the system.');
+      } else {
+        throw Exception('Authentication failed. Please try again.');
+      }
+    } catch (e) {
+      print('Authentication error: $e');
+      rethrow;
+    }
+  }
 
   // Fetch assigned trip for a vehicle number
   static Future<Trip?> getAssignedTrip(String vehicleNumber) async {

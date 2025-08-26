@@ -4,7 +4,7 @@ import '../models/trip.dart';
 
 class ApiService {
   // Base URL for API - change this to your actual server URL in production
-  static const String baseUrl = 'http://10.0.2.2/driver_app2/backend/api';
+  static const String baseUrl = 'https://driver-app-fcr3.onrender.com/api';
   // Note: 10.0.2.2 is the special IP for Android emulator to access localhost
   // For physical devices or iOS simulator, use your actual IP address
 

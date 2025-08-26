@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const busAssignmentSchema = new mongoose.Schema({
+const AssignmentSchema = new mongoose.Schema({
   vehicleNumber: {
     type: String,
     required: [true, 'Vehicle number is required'],
@@ -36,6 +36,6 @@ const busAssignmentSchema = new mongoose.Schema({
 });
 
 // Create a compound index for vehicle number and assigned date
-busAssignmentSchema.index({ vehicleNumber: 1, assignedDate: 1 });
+AssignmentSchema.index({ vehicleNumber: 1, assignedDate: 1 });
 
-module.exports = mongoose.model('BusAssignment', busAssignmentSchema);
+module.exports = mongoose.model('Assignment', AssignmentSchema);

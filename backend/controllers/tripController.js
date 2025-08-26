@@ -1,4 +1,14 @@
+const mongoose = require('mongoose');
 const BusAssignment = require('../models/BusAssignment');
+
+// Define Bus model once outside of the request handler
+const busSchema = new mongoose.Schema({}, { strict: false });
+let Bus;
+try {
+  Bus = mongoose.model('Bus');
+} catch (error) {
+  Bus = mongoose.model('Bus', busSchema, 'buses');
+}
 
 // Get assigned trip for a vehicle number
 exports.getAssignedTrip = async (req, res) => {
@@ -13,15 +23,31 @@ exports.getAssignedTrip = async (req, res) => {
       });
     }
     
+    // First check if the vehicle exists in the buses table
+    const busExists = await Bus.findOne({ vehicleNumber: vehicle_number }).lean();
+    
+    if (!busExists) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Vehicle not registered in the system.'
+      });
+    }
+    
     // Get today's date at midnight (start of day)
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     
-    // Find the most recent assignment for this vehicle (regardless of date)
-    // This is for testing purposes - in production, you would want to filter by date
+    // Find any assignment for this vehicle (including future assignments)
     let assignment = await BusAssignment.findOne({
       vehicleNumber: vehicle_number
-    }).sort({ assignDate: -1 }).lean();
+    }).sort({ assignedDate: 1 }).lean();
+    
+    // If no assignment for today, find the most recent assignment
+    if (!assignment) {
+      assignment = await BusAssignment.findOne({
+        vehicleNumber: vehicle_number
+      }).sort({ assignedDate: -1 }).lean();
+    }
     
     console.log('Query:', { vehicleNumber: vehicle_number });
     console.log('Today:', today);
@@ -29,9 +55,10 @@ exports.getAssignedTrip = async (req, res) => {
     console.log('Found assignment:', assignment); // Debug log
     
     if (!assignment) {
-      return res.status(404).json({
-        status: 'error',
-        message: 'No trip assigned for this vehicle.'
+      return res.status(200).json({
+        status: 'success',
+        message: 'No trip assigned for this vehicle.',
+        data: null
       });
     }
     
